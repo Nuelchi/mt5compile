@@ -1,0 +1,81 @@
+#!/bin/bash
+#
+# MQL Compiler - Quick command-line wrapper
+# Usage: mql-compile <file.mq5> [options]
+#
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PYTHON_SCRIPT="$SCRIPT_DIR/compile.py"
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Help function
+show_help() {
+    cat << EOF
+🚀 MQL Compiler - MT5/MT4 Command Line Compiler
+
+USAGE:
+    mql-compile <file.mq5>           # Compile single file
+    mql-compile -d <directory>       # Compile all files in directory
+    mql-compile --setup              # Run setup wizard
+    mql-compile --validate           # Validate environment
+
+OPTIONS:
+    -d, --directory <dir>    Compile all MQL files in directory
+    -o, --output <dir>       Output directory for compiled files
+    -s, --syntax             Syntax check only (no compilation)
+    -v, --verbose            Verbose output
+    -h, --help               Show this help
+    --setup                  Run interactive setup wizard
+    --validate               Validate Wine and MT5 installation
+
+EXAMPLES:
+    mql-compile MyEA.mq5                    # Compile single EA
+    mql-compile -d ./EAs                    # Compile all EAs in folder
+    mql-compile MyEA.mq5 -o ./compiled     # Compile and copy to folder
+    mql-compile -s MyEA.mq5                # Syntax check only
+
+SETUP:
+    First time? Run: mql-compile --setup
+
+EOF
+}
+
+# Check if Python script exists
+if [[ ! -f "$PYTHON_SCRIPT" ]]; then
+    echo -e "${RED}❌ Error: Python compiler script not found at $PYTHON_SCRIPT${NC}"
+    exit 1
+fi
+
+# Check if Python is available
+if ! command -v python3 &> /dev/null; then
+    echo -e "${RED}❌ Error: Python 3 is required but not found${NC}"
+    exit 1
+fi
+
+# Handle help
+if [[ "$1" == "-h" || "$1" == "--help" || "$1" == "help" ]]; then
+    show_help
+    exit 0
+fi
+
+# Handle no arguments - show help
+if [[ $# -eq 0 ]]; then
+    show_help
+    exit 0
+fi
+
+# Quick file drag & drop detection
+if [[ $# -eq 1 && -f "$1" && "$1" =~ \.(mq[45])$ ]]; then
+    echo -e "${BLUE}🔨 Quick compile: $1${NC}"
+    python3 "$PYTHON_SCRIPT" "$1"
+    exit $?
+fi
+
+# Pass all arguments to Python script
+python3 "$PYTHON_SCRIPT" "$@"

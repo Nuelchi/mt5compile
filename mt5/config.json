@@ -1,0 +1,14 @@
+{
+  "wine_path": "wine",
+  "mt5_app_path": "~/Applications/Wineskin/MT5.app",
+  "metaeditor_exe": "drive_c/Program Files/MT5/MetaEditor64.exe",
+  "mql5_include_path": "drive_c/Program Files/MT5/MQL5",
+  "default_project_path": "~/Projects/EA",
+  "log_dir": "./logs",
+  "verbose": false,
+  "auto_open_log": false,
+  "compilation_timeout": 60,
+  "wine_prefix": "",
+  "additional_includes": [],
+  "editor_command": "code"
+}
